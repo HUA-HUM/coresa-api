@@ -28,6 +28,8 @@ import { IProductImageRepositoryToken } from '../core/adapters/repositories/IPro
 import { FinancingCosts } from '../core/interactors/coresa/FinancingCosts';
 import { GetCoresaSkuInfo } from '../core/interactors/coresa/GetCoresaSkuInfo';
 import { DeleteCoresaPublication } from '../core/interactors/coresa/DeleteCoresaPublication';
+import { DiscardCoresaPublication } from '../core/interactors/coresa/DiscardCoresaPublication';
+import { CoresaMcpTools } from './mcp/CoresaMcpTools';
 import { PreviewCoresaPublication } from '../core/interactors/coresa/PreviewCoresaPublication';
 import { PublishCoresaPublication } from '../core/interactors/coresa/PublishCoresaPublication';
 import { QueryCoresaPublications } from '../core/interactors/coresa/QueryCoresaPublications';
@@ -90,6 +92,8 @@ import { SyncCoresaProductsToMercadoLibreApi } from '../core/interactors/coresa/
     FinancingCosts,
     GetCoresaSkuInfo,
     DeleteCoresaPublication,
+    DiscardCoresaPublication,
+    CoresaMcpTools,
     PreviewCoresaPublication,
     PublishCoresaPublication,
     QueryCoresaPublications,

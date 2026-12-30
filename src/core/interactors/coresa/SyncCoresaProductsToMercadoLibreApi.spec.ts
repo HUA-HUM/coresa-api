@@ -59,6 +59,7 @@ describe('SyncCoresaProductsToMercadoLibreApi', () => {
       markCoresaProductsUnavailable: jest.fn().mockResolvedValue(null),
       listCoresaProductsInMercadoLibre: jest.fn().mockResolvedValue([]),
       getCoresaProductBySku: jest.fn().mockResolvedValue(desired),
+      searchCoresaProducts: jest.fn(),
       listVariantsBySku: jest.fn().mockResolvedValue([]),
       listFinancingCosts: jest.fn().mockResolvedValue([]),
       updateFinancingCost: jest.fn(),
