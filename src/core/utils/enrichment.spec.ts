@@ -152,6 +152,22 @@ describe('enrichment', () => {
   });
 });
 
+describe('stripExternalLinks con modelos y potencias', () => {
+  it('no confunde un modelo con su potencia con un teléfono', () => {
+    for (const titulo of [
+      'Contactor para capacitores Chint CJ19-63 33.3 kVAr 220V',
+      'Contactor Chint CJ19-150 80 kVAr',
+    ]) {
+      expect(stripExternalLinks(titulo)).toBe(titulo);
+    }
+  });
+
+  it('un teléfono de 8 dígitos o más se sigue borrando', () => {
+    expect(stripExternalLinks('Bueno. Llamanos al 4567-8900.')).toBe('Bueno.');
+    expect(stripExternalLinks('Bueno. WhatsApp 11 2345 6789.')).toBe('Bueno.');
+  });
+});
+
 describe('stripExternalLinks', () => {
   it('borra la oración con el link, no solo el link', () => {
     // Quitar la URL sola dejaría "se puede consultar la página oficial en ."

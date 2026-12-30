@@ -234,8 +234,12 @@ export class APIOpenAIProductEnrichmentRepository {
     const response = await this.axios.request(config);
     const parsed = this.parseContent(response.data);
 
+    // Si el filtro de links deja vacío el título de la IA, se cae a la
+    // descripción de Coresa: un título vacío hace que meli-api rechace todo.
     const title = truncateTitle(
-      stripExternalLinks(asText(parsed.title) || asText(product.Descripcion)),
+      stripExternalLinks(asText(parsed.title)) ||
+        stripExternalLinks(asText(product.Descripcion)) ||
+        asText(product.SKU),
     );
     const description = stripExternalLinks(asText(parsed.description));
     const proposed = Array.isArray(parsed.attributes)
