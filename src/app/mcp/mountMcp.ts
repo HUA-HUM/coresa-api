@@ -27,6 +27,17 @@ const message = (err: unknown) =>
  * sigue igual.
  */
 export function mountMcp(app: INestApplication): boolean {
+  // Una variable mal escrita apaga el MCP, nunca la API: el publicador y los
+  // crons no pueden caerse por un error en la configuración del MCP.
+  try {
+    return mount(app);
+  } catch (err) {
+    logger.error(`MCP apagado por un error de configuración: ${message(err)}`);
+    return false;
+  }
+}
+
+function mount(app: INestApplication): boolean {
   const secret = String(process.env.MCP_TOKEN_SECRET ?? '').trim();
   const users = new McpUsers(process.env.MCP_USERS);
   if (!secret || users.size === 0) {
