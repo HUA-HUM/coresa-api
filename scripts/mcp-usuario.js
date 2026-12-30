@@ -11,9 +11,12 @@
 const { randomBytes, scryptSync } = require('node:crypto');
 const readline = require('node:readline');
 
-const username = String(process.argv[2] ?? '').trim();
-if (!/^[A-Za-z0-9._-]+$/.test(username)) {
-  console.error('Uso: npm run mcp:usuario -- <usuario>  (letras, números, . _ -)');
+// En minúscula: el login no distingue mayúsculas, y así el .env queda parejo.
+// Puede ser un mail. Los dos puntos y la coma no, porque separan los campos
+// y las entradas de MCP_USERS.
+const username = String(process.argv[2] ?? '').trim().toLowerCase();
+if (!/^[a-z0-9._+@-]+$/.test(username)) {
+  console.error('Uso: npm run mcp:usuario -- <usuario>  (letras, números, . _ - + @; puede ser un mail)');
   process.exit(1);
 }
 
