@@ -81,6 +81,7 @@ function buildDeps(overrides: Record<string, unknown> = {}) {
       Precio_Convertido: 9983,
       Disponible: 100,
     }),
+    searchCoresaProducts: jest.fn(),
     listVariantsBySku: jest.fn().mockResolvedValue([]),
     listFinancingCosts: jest.fn().mockResolvedValue([]),
     updateFinancingCost: jest.fn(),

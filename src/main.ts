@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Logger } from '@nestjs/common';
 import { AppModule } from './app/app.module';
+import { mountMcp } from './app/mcp/mountMcp';
 
 const logger = new Logger('Main');
 
@@ -20,6 +21,8 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
+
+  mountMcp(app);
 
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);

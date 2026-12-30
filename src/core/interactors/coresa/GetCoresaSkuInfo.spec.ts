@@ -26,6 +26,7 @@ function build(
   };
   const internalApi = {
     getCoresaProductBySku: jest.fn().mockResolvedValue(almacenado),
+    searchCoresaProducts: jest.fn(),
     listVariantsBySku: jest.fn().mockResolvedValue([]),
     ...overrides,
   };
@@ -88,6 +89,7 @@ describe('GetCoresaSkuInfo', () => {
   it('avisa si el SKU todavía no pasó por el sync de catálogo', async () => {
     const { interactor } = build({
       getCoresaProductBySku: jest.fn().mockResolvedValue(null),
+      searchCoresaProducts: jest.fn(),
     });
 
     await expect(interactor.execute('JDAC1345')).rejects.toThrow(

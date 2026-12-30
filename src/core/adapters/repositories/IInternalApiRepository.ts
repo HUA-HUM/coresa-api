@@ -14,6 +14,20 @@ import {
   MercadoLibreProductSnapshot,
 } from '../../entities/CoresaMercadoLibre';
 
+export interface CoresaProductSearch {
+  search?: string;
+  sku?: string;
+  marca?: string;
+  disponible?: boolean;
+  limit?: number;
+  offset?: number;
+}
+
+export interface CoresaProductSearchResult {
+  items: CoresaProduct[];
+  pagination: { limit: number; offset: number; total: number };
+}
+
 export interface IInternalApiRepository {
   /**
    * runId marca las filas que vio esta corrida. Es lo que después le permite
@@ -38,6 +52,10 @@ export interface IInternalApiRepository {
   ): Promise<CoresaDiscontinuedSweep | null>;
   listCoresaProductsInMercadoLibre(): Promise<CoresaProductInMercadoLibre[]>;
   getCoresaProductBySku(sku: string): Promise<CoresaProduct | null>;
+  /** Busca en la tabla de productos de Coresa que guarda el sync. */
+  searchCoresaProducts(
+    filters: CoresaProductSearch,
+  ): Promise<CoresaProductSearchResult>;
   getMercadoLibreProductByMla(
     mla: string,
   ): Promise<MercadoLibreProductSnapshot | null>;

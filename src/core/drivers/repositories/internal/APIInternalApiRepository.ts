@@ -25,6 +25,11 @@ import {
   unwrapOne,
 } from '../../../entities/CoresaMercadoLibre';
 
+import {
+  CoresaProductSearch,
+  CoresaProductSearchResult,
+} from '../../../adapters/repositories/IInternalApiRepository';
+
 export class APIInternalApiRepository {
   private readonly logger = new Logger(APIInternalApiRepository.name);
 
@@ -318,6 +323,40 @@ export class APIInternalApiRepository {
     );
     if (payload === null) return null;
     return mapCoresaProduct(payload);
+  }
+
+  async searchCoresaProducts(
+    filters: CoresaProductSearch,
+  ): Promise<CoresaProductSearchResult> {
+    const query: Record<string, string | number> = {
+      limit: filters.limit ?? 20,
+      offset: filters.offset ?? 0,
+    };
+    if (filters.search) query.search = filters.search;
+    if (filters.sku) query.sku = filters.sku;
+    if (filters.marca) query.marca = filters.marca;
+    if (filters.disponible !== undefined) {
+      query.disponible = String(filters.disponible);
+    }
+
+    const response = await this.request(
+      this.prepareRequest('/internal/coresa/products', query),
+    );
+    const payload = response.data as {
+      items?: unknown[];
+      pagination?: { limit?: number; offset?: number; total?: number };
+    };
+    const items = (Array.isArray(payload?.items) ? payload.items : [])
+      .map((row) => mapCoresaProduct(row))
+      .filter((row): row is CoresaProduct => row !== null);
+    return {
+      items,
+      pagination: {
+        limit: Number(payload?.pagination?.limit ?? query.limit),
+        offset: Number(payload?.pagination?.offset ?? query.offset),
+        total: Number(payload?.pagination?.total ?? items.length),
+      },
+    };
   }
 
   async getMercadoLibreProductByMla(
