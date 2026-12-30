@@ -141,6 +141,15 @@ export class PreviewCoresaPublication {
       throw new NotFoundException(`SKU ${sku} no existe en el catálogo Coresa`);
     }
 
+    // Mercado Libre no acepta un aviso sin fotos y Coresa no tiene foto para
+    // algunos SKU. Se corta acá, antes de pedir categoría y gastar OpenAI, con
+    // un motivo que se pueda leer en el panel.
+    if (buildPictures(product).length === 0) {
+      throw new BadRequestException(
+        `El SKU ${sku} no tiene foto en Coresa y Mercado Libre exige al menos una. Hay que pedírsela a Coresa.`,
+      );
+    }
+
     // Antes de gastar una llamada a OpenAI: si esta misma variante ya está
     // publicada, publicarla de nuevo duplica la oferta en ML.
     const publishedVariants = await this.publishedVariantsOf(sku);

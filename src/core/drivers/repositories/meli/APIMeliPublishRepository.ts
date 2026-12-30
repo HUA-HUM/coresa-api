@@ -1,4 +1,5 @@
-import { AxiosInstance, AxiosRequestConfig } from 'axios';
+import { BadRequestException } from '@nestjs/common';
+import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 import {
   MeliCategoryAttribute,
   MeliCategorySuggestion,
@@ -108,8 +109,31 @@ export class APIMeliPublishRepository {
       {},
       this.payloadOf(draft),
     );
-    const response = await this.axios.request(config);
-    return response.data as PublicationValidation;
+    try {
+      const response = await this.axios.request(config);
+      return response.data as PublicationValidation;
+    } catch (err) {
+      throw this.rejectedDraft(err);
+    }
+  }
+
+  /**
+   * Un 400 de meli-api es el borrador mal armado (una foto con URL inválida,
+   * un campo vacío), no una caída. Sin esto Nest lo devolvía como 500
+   * "Internal server error" y el panel no podía mostrar el motivo. El resto
+   * de los errores sigue igual.
+   */
+  private rejectedDraft(err: unknown): unknown {
+    if (!axios.isAxiosError(err) || err.response?.status !== 400) return err;
+    const message = (err.response.data as { message?: unknown })?.message;
+    const reasons = (Array.isArray(message) ? message : [message])
+      .map((reason) => String(reason ?? '').trim())
+      .filter(Boolean);
+    return new BadRequestException(
+      `meli-api rechazó el borrador antes de mandarlo a MercadoLibre: ${
+        reasons.join('; ') || 'sin detalle'
+      }`,
+    );
   }
 
   /**

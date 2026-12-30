@@ -164,6 +164,34 @@ describe('PreviewCoresaPublication', () => {
     });
   });
 
+  it('sin foto en Coresa corta antes de pedir categoría o llamar a la IA', async () => {
+    const deps = buildDeps();
+    deps.coresaRepo.getProductBySku.mockResolvedValue({
+      ...product,
+      URL_Imagen: '',
+    });
+
+    await expect(
+      buildInteractor(deps).execute({ sku: 'PC12NW' }),
+    ).rejects.toThrow('no tiene foto en Coresa');
+    expect(deps.meliPublish.predictCategories).not.toHaveBeenCalled();
+    expect(deps.enrichment.buildContent).not.toHaveBeenCalled();
+    expect(deps.publications.create).not.toHaveBeenCalled();
+  });
+
+  it('manda a validar la foto con los espacios codificados', async () => {
+    const deps = buildDeps();
+    deps.coresaRepo.getProductBySku.mockResolvedValue({
+      ...product,
+      URL_Imagen: 'https://s3.coresagroup.com/CHINT/B2B/NXC-16M 4 220V.png',
+    });
+
+    await buildInteractor(deps).execute({ sku: 'PC12NW' });
+    expect(deps.images.prepareForMercadoLibre).toHaveBeenCalledWith('PC12NW', [
+      'https://s3.coresagroup.com/CHINT/B2B/NXC-16M%204%20220V.png',
+    ]);
+  });
+
   it('registra como draft cuando ML rechaza alguno de los dos tipos', async () => {
     const deps = buildDeps();
     deps.meliPublish.validateItem.mockResolvedValue({

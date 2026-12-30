@@ -1,6 +1,8 @@
 import { CoresaProduct } from '../entities/CoresaProduct';
 import {
+  buildPictures,
   buildPublicationDraft,
+  normalizePictureUrl,
   withProductAttributes,
   getGtin,
   isValidGtin,
@@ -489,5 +491,44 @@ describe('motivo de GTIN vacío', () => {
     );
 
     expect(sinAtributo.map((a) => a.id)).not.toContain('EMPTY_GTIN_REASON');
+  });
+});
+
+describe('fotos de Coresa', () => {
+  const base = { SKU: 'X' } as CoresaProduct;
+
+  it('codifica los espacios que trae el SKU en la URL (los de Chint)', () => {
+    expect(
+      buildPictures({
+        ...base,
+        URL_Imagen:
+          'https://s3.coresagroup.com/CHINT/B2B/NXC-16M 4 220V 50-60Hz.png',
+      }),
+    ).toEqual([
+      'https://s3.coresagroup.com/CHINT/B2B/NXC-16M%204%20220V%2050-60Hz.png',
+    ]);
+  });
+
+  it('no vuelve a codificar lo que ya viene codificado', () => {
+    expect(
+      normalizePictureUrl(
+        'https://s3.coresagroup.com/CHINT/B2B/NXB-125%202P.png',
+      ),
+    ).toBe('https://s3.coresagroup.com/CHINT/B2B/NXB-125%202P.png');
+  });
+
+  it('deja igual una URL sin caracteres raros', () => {
+    expect(
+      normalizePictureUrl(
+        'https://s3.coresagroup.com/CORESA/1500png/PC12NW.png',
+      ),
+    ).toBe('https://s3.coresagroup.com/CORESA/1500png/PC12NW.png');
+  });
+
+  it('sin foto, o con algo que no es una URL, no devuelve fotos', () => {
+    expect(buildPictures({ ...base, URL_Imagen: '' })).toEqual([]);
+    expect(buildPictures({ ...base, URL_Imagen: '   ' })).toEqual([]);
+    expect(buildPictures({ ...base, URL_Imagen: 'sin-foto.png' })).toEqual([]);
+    expect(buildPictures({ ...base, URL_Imagen: 'ftp://x/y.png' })).toEqual([]);
   });
 });

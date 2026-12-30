@@ -80,7 +80,26 @@ export function describeAttributesForPrompt(
  * puede desobedecer y acá el costo de equivocarse es perder la publicación.
  */
 const LINK_PATTERN =
-  /(https?:\/\/|www\.)\S+|\b[\w.-]+@[\w.-]+\.\w{2,}\b|\b[\w-]+\.(com|net|org|ar|io|shop|store)(\.[a-z]{2})?\b|\+?\d[\d\s().-]{7,}\d/i;
+  /(https?:\/\/|www\.)\S+|\b[\w.-]+@[\w.-]+\.\w{2,}\b|\b[\w-]+\.(com|net|org|ar|io|shop|store)(\.[a-z]{2})?\b/i;
+
+/**
+ * Un teléfono argentino tiene por lo menos 8 dígitos. Contar los dígitos, y no
+ * solo el largo del tramo, evita confundir un modelo con su potencia
+ * ("CJ19-63 33.3 kVAr" son 7) con un número: antes eso borraba el título
+ * entero y meli-api rechazaba el borrador por título vacío.
+ */
+const PHONE_CANDIDATE = /\+?\d[\d\s().-]{7,}\d/g;
+const MIN_PHONE_DIGITS = 8;
+
+function hasPhone(text: string): boolean {
+  return (text.match(PHONE_CANDIDATE) ?? []).some(
+    (candidate) => candidate.replace(/\D/g, '').length >= MIN_PHONE_DIGITS,
+  );
+}
+
+function hasExternalContact(text: string): boolean {
+  return LINK_PATTERN.test(text) || hasPhone(text);
+}
 
 export function stripExternalLinks(text: string): string {
   return String(text ?? '')
@@ -88,7 +107,7 @@ export function stripExternalLinks(text: string): string {
     .map((parrafo) =>
       parrafo
         .split(/(?<=[.!?])\s+/)
-        .filter((oracion) => !LINK_PATTERN.test(oracion))
+        .filter((oracion) => !hasExternalContact(oracion))
         .join(' ')
         .trim(),
     )

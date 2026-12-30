@@ -272,8 +272,26 @@ export function withProductAttributes(
   return result;
 }
 
+/**
+ * Coresa arma la URL de la foto con el SKU tal cual, y los SKU de Chint
+ * tienen espacios ("NXC-16M 4 220V 50-60Hz.png"). meli-api rechaza esa URL
+ * por inválida, así que se codifica antes de mandarla. `new URL` deja como
+ * están los caracteres que ya vienen codificados, sin pasar %20 a %2520.
+ */
+export function normalizePictureUrl(raw: unknown): string | null {
+  const value = typeof raw === 'string' ? raw.trim() : '';
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
 export function buildPictures(product: CoresaProduct): string[] {
-  const url = String(product.URL_Imagen ?? '').trim();
+  const url = normalizePictureUrl(product.URL_Imagen);
   return url ? [url].slice(0, MAX_PICTURES) : [];
 }
 
